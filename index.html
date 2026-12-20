@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bot Workshop</title>
+<meta name="claude:search" content="A pre-algebra puzzle game set in a robot workshop. You build a little robot named Pip one part at a time: drive it along a number line with negative numbers, wire its brain with order of operations written as Python, solve equations on a balance scale, pick gear ratios with fractions, and steer its arm on a coordinate grid with y = mx + b. Bright orange robot on a pegboard workbench. Math practice for beginners heading into Python and robotics.">
+<script type="application/json" id="claude-artifacts-manifest">{"permissions": []}</script>
+
+
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe5d1,#191e23);--dot:light-dark(#d9cbb0,#262d34);--panel:light-dark(#fffaf0,#232a31);--ink:light-dark(#1d2a33,#eef0ea);--muted:light-dark(#5d6870,#a6b0b5);--line:light-dark(#dccfb5,#36414a);--or:#ff6a2b;--or2:light-dark(#ffd9c6,#5a2a14);--tl:light-dark(#0e8a8c,#38c3c5);--tl2:light-dark(#cdeceb,#163c3e);--bad:light-dark(#c8322f,#ff6b63);--steel:light-dark(#9aa5ad,#6d7a84);--code:light-dark(#1d2a33,#0f1317)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg) radial-gradient(var(--dot) 1.6px,transparent 2.2px) 0 0/24px 24px;color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0}
+pre,.scroll{overflow-x:auto}code,pre{font-family:'JetBrains Mono',ui-monospace,Consolas,monospace}
+button{font:inherit;font-weight:800;cursor:pointer;border:2px solid var(--ink);border-radius:12px;min-height:44px;padding:6px 14px;background:var(--panel);color:var(--ink)}
+button:hover:not(:disabled){background:var(--or2)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--tl);outline-offset:2px}
+button:disabled{opacity:.35;cursor:not-allowed}
+button.go{background:var(--or);border-color:var(--or);color:#1d1208}
+button.go:hover:not(:disabled){background:#ff834f}
+button[aria-pressed=true]{background:var(--ink);color:var(--panel)}
+input{font:inherit;font-size:16px;font-weight:800;width:5.5em;min-height:44px;border:2px solid var(--ink);border-radius:12px;padding:4px 10px;background:var(--panel);color:var(--ink);text-align:center}
+header{background:var(--or);color:#1d1208}
+.hd{max-width:1240px;margin:auto;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:12px 16px}
+.hd h1{font-size:34px;font-weight:700;display:flex;align-items:center;gap:10px}
+.hd p{margin:0;font-weight:600}
+.hd .tools{display:flex;gap:10px;align-items:center}
+.hd button{border-color:#1d1208;background:transparent;color:#1d1208}
+.hd button:hover{background:rgba(255,255,255,.25)}
+.score{font:700 20px Fredoka,sans-serif}
+main{max-width:1240px;margin:auto;padding:16px}
+.map{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}
+.robot{background:var(--panel);border:2px solid var(--line);border-radius:22px;padding:12px}
+.robot svg{width:100%;height:auto;display:block}
+.robot p{margin:4px 8px 6px;color:var(--muted)}
+.bays{display:grid;gap:12px}
+.bay{display:grid;grid-template-columns:54px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:18px;padding:12px 14px}
+.bay .n{width:54px;height:54px;border-radius:14px;display:grid;place-items:center;font:700 26px Fredoka,sans-serif;background:var(--tl2);color:var(--tl)}
+.bay.done .n{background:var(--or);color:#1d1208}
+.bay h3{font-size:21px}
+.bay p{margin:2px 0 0;color:var(--muted);font-size:15px}
+.dots{display:flex;gap:4px;margin-top:4px;font-size:14px;color:var(--muted)}
+.next{margin-top:20px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;background:var(--code);color:#eef0ea;border-radius:22px;padding:20px}
+.next h2{font-size:28px;color:var(--or)}
+.next p{margin:8px 0 0}
+.next pre{margin:0;background:#00000040;border-radius:14px;padding:14px;font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.bt{flex:1 1 220px;display:grid;line-height:1.2}
+.bt b{font:700 22px Fredoka,sans-serif}
+.bt span{color:var(--muted);font-weight:600}
+.pills{display:flex;gap:6px}
+.pill{min-width:52px;padding:4px 8px;line-height:1.1}
+.pill small{display:block;font-size:11px;color:var(--or)}
+.pill[aria-current=true]{background:var(--or);border-color:var(--or);color:#1d1208}
+.pill[aria-current=true] small{color:#1d1208}
+.goal{margin:0 0 10px;font-size:17px}
+.stage{background:var(--panel);border:2px solid var(--line);border-radius:22px;overflow:hidden}
+.stage svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.ctl .grp{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:6px 8px}
+.ctl .grp>span{font-weight:800;color:var(--muted);font-size:14px;padding:0 4px}
+.card{font:700 22px 'JetBrains Mono',monospace;min-width:92px;min-height:64px;border-radius:14px;background:var(--panel);box-shadow:0 4px 0 var(--ink)}
+.card:active:not(:disabled){transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.card.used{opacity:.25}
+.editor{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font:600 26px 'JetBrains Mono',monospace;background:var(--code);color:#eef0ea;padding:14px 16px;border-radius:16px}
+.editor .var{color:#7fd7d8}
+.editor button{font:700 26px 'JetBrains Mono',monospace;min-width:52px;border-color:var(--or);background:#ff6a2b22;color:#ffb48f}
+.editor .pp{color:#ffd166}
+.tpl{font:600 15px 'JetBrains Mono',monospace}
+.msg{min-height:1.6em;margin:12px 0 0;font-weight:800;font-size:17px}
+.msg.good{color:var(--tl)}.msg.bad{color:var(--bad)}
+.py{margin-top:14px;background:var(--code);color:#e8ece6;border-radius:18px;overflow:hidden}
+.pyh{padding:8px 14px;font:700 16px Fredoka,sans-serif;color:#ffd166;display:flex;gap:10px;flex-wrap:wrap;align-items:baseline}
+.pyh small{font:600 13px Nunito,sans-serif;color:#a6b0b5}
+.py pre{margin:0;padding:4px 14px 14px;font-size:14.5px;line-height:1.6}
+.cm{color:#8a9aa3}.kw{color:#ff9e6e}.nu{color:#ffd166}.st{color:#9be3a0}
+.ovl{position:fixed;inset:0;background:#0009;display:grid;place-items:center;padding:16px;z-index:5}
+.dlg{background:var(--panel);color:var(--ink);border-radius:24px;max-width:640px;width:100%;max-height:90vh;overflow:auto;padding:22px 24px;border:3px solid var(--ink)}
+.dlg h2{font-size:32px;margin-bottom:8px}
+.dlg ul{padding-left:20px;margin:8px 0}.dlg li{margin:6px 0}
+.dlg pre{background:var(--code);color:#e8ece6;padding:10px 12px;border-radius:12px;font-size:14px}
+.dlg .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.stars{font-size:44px;letter-spacing:6px;color:var(--or);line-height:1}
+.stars i{font-style:normal;color:var(--line)}
+.ex{background:var(--tl2);border-radius:12px;padding:8px 12px;margin:8px 0;font-weight:600}
+.rov{animation:roll .6s cubic-bezier(.3,1.3,.5,1)}
+@keyframes roll{from{transform:translateX(var(--fx))}}
+.gear{transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pop{animation:pop .5s ease}
+@keyframes pop{from{transform:scale(.3);opacity:0}}
+.beam{transition:transform .6s cubic-bezier(.3,1.4,.5,1)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:820px){.map,.next{grid-template-columns:minmax(0,1fr)}.hd h1{font-size:28px}.editor,.editor button{font-size:20px}.card{min-width:76px;font-size:19px}}
+</style>
+<style>
+
+body{font-family:"Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button{touch-action:manipulation;transition:background-color .15s,border-color .15s,box-shadow .15s,transform .15s}
+button:focus-visible,summary:focus-visible{outline:3px solid #22b7ed;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important;scroll-behavior:auto!important}}
+
+:root{--bg:light-dark(#f2f4f6,#101c27);--panel:light-dark(#fff,#1b2b39);--line:light-dark(#ced9df,#354658);--ink:light-dark(#172d3d,#edf4fa);--or:#ff903f;--tl:light-dark(#09696d,#68e6df);--tl2:light-dark(#ddf3f1,#153742);--code:#102534}
+body{background:var(--bg)}header{background:#112635;color:#fff;border-bottom:3px solid var(--or)}.hd h1,.bay h3,.bt b,.next h2,.dlg h2{font-family:"Segoe UI",sans-serif;letter-spacing:-.035em}.hd h1{font-size:26px}.hd svg{background:var(--or);border-radius:11px}.hd p{color:#c7d6de;font-size:14px}.hd button{border:1px solid #537184;color:white;font-size:14px}.score{font:700 16px "Segoe UI";color:#ffbb71}.hd,main{max-width:1180px}main{padding-block:22px}.map{align-items:stretch;gap:24px}
+.robot{background-color:#102e44;background-image:linear-gradient(#6fb4e90e 1px,transparent 1px),linear-gradient(90deg,#6fb4e90e 1px,transparent 1px),radial-gradient(ellipse,#21536d,transparent 73%);background-size:24px 24px,24px 24px,auto;display:flex;flex-direction:column;justify-content:space-between;padding:18px 22px;border:1px solid #12344c;border-radius:16px}
+.robot svg{max-height:438px}.robot p{color:#d3e7f4;text-align:center;font-size:14px}.serial{font:700 13px Consolas;letter-spacing:.09em;color:#97e9ea;display:flex;justify-content:space-between}.serial span{letter-spacing:0;color:white}.plan{filter:saturate(.22);opacity:.8}.installed{filter:drop-shadow(0 0 6px #ffa83777)}.eyes{filter:drop-shadow(0 0 5px #33ffe683)}
+.bays{gap:10px}.bay,.stage,.ctl .grp,.dlg{border:1px solid var(--line);border-radius:13px;box-shadow:0 3px 7px #17384907}.bay{cursor:pointer;padding:14px 18px;gap:16px}.bay:hover,.bay:focus-within{border-color:var(--tl)}.bay .n{width:46px;height:46px;border-radius:50%;font:700 21px "Segoe UI"}.bay h3{font-size:20px}.bay p{font-size:14px}.dots{margin-top:7px;align-items:center;gap:5px}.dots span{height:5px;width:25px;border-radius:2px;background:var(--line)}.dots .earned{background:none;color:var(--tl);font:700 10px/5px "Segoe UI"}
+button,input{border-radius:9px;border:1px solid var(--line);font-weight:650}.bay .go{padding-inline:20px}.bay:has(.earned) .go{background:var(--tl2);color:var(--tl);border-color:var(--tl)}.next{border-radius:12px;padding:22px}.next h2{font-size:22px}.next p{font-size:15px;color:#cadbe5}.next pre{color:#adede6}.stage svg{max-height:44vh}.card{box-shadow:0 3px 0 var(--line)}.goal{padding-block:6px}.ovl{background:#061621b8;backdrop-filter:blur(4px)}
+@media(max-width:820px){.hd p{display:none}.robot svg{max-height:260px}.map{gap:12px}.robot{padding:12px}.bay{padding:12px;gap:10px;grid-template-columns:32px 1fr auto}.bay .n{width:32px;height:32px;font-size:17px}.bay .go{padding-inline:11px}.dots span{width:18px}.stage svg{max-height:none}.stage{overflow:auto}.stage svg{min-width:570px}.bar{gap:7px}.pill{min-width:42px}.hd h1{font-size:21px}.hd{gap:8px;padding:9px 12px}.hd .tools{margin-left:auto}.score{font-size:14px}.hd button{padding:4px 8px}}
+
+#diagramZoom{display:none}.stage svg[viewBox="0 0 480 480"]{max-height:56vh}
+@media(max-width:820px){.stage svg{min-width:0}.stage.zoom svg{min-width:760px}#diagramZoom{display:block;margin:6px 0 0 auto;min-height:38px;font-size:14px}.stage svg[viewBox="0 0 480 480"]{max-height:none}.dlg pre{white-space:pre-wrap}.next pre{font-size:12px}.ctl .grp{max-width:100%}}
+
+
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+</head>
+<body>
+<header><div class="hd">
+<h1><svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true"><rect x="6" y="9" width="28" height="22" rx="7" fill="#1d1208"/><circle cx="15" cy="20" r="3.5" fill="#ff6a2b"/><circle cx="25" cy="20" r="3.5" fill="#ff6a2b"/><path d="M20 9V3" stroke="#1d1208" stroke-width="3"/><circle cx="20" cy="3" r="2.6" fill="#1d1208"/></svg>Bot Workshop</h1>
+<p>Build Pip the robot, one math skill at a time.</p>
+<div class="tools"><span class="score" id="score">0 / 75 stars</span><button id="snd" aria-pressed="true">Sound on</button></div>
+</div></header>
+<main id="app"><p>Loading the workshop…</p></main>
+<script>
+{
+const $=s=>document.querySelector(s);
+const app=$('#app');
+/* ---------- helpers ---------- */
+function rngFrom(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const ri=(r,a,b)=>a+Math.floor(r()*(b-a+1));
+const pick=(r,a)=>a[Math.floor(r()*a.length)];
+const shuffle=(r,a)=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b)[a,b]=[b,a%b];return a||1};
+const F=(n,d=1)=>{if(d<0){n=-n;d=-d}const g=gcd(n,d);return{n:n/g,d:d/g}};
+const fa=(a,b)=>F(a.n*b.d+b.n*a.d,a.d*b.d),fs=(a,b)=>F(a.n*b.d-b.n*a.d,a.d*b.d),fm=(a,b)=>F(a.n*b.n,a.d*b.d),fdv=(a,b)=>F(a.n*b.d,a.d*b.n);
+const feq=(a,b)=>a.n==b.n&&a.d==b.d;
+const M='−';
+const um=n=>n<0?M+(-n):String(n);
+const fu=f=>f.d==1?um(f.n):um(f.n)+'/'+f.d;
+const fasc=f=>f.d==1?String(f.n):f.n+'/'+f.d;
+const pyNum=(f,fl)=>{const v=f.n/f.d;if(!fl&&f.d==1)return String(f.n);return Number.isInteger(v)?v+'.0':String(v)};
+const pyF=v=>Number.isInteger(v)?v+'.0':String(v);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cm=s=>`<span class="cm">${esc(s)}</span>`;
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+/* ---------- save ---------- */
+const KEY='botworkshop.v1';
+let save={stars:{},seen:{},sound:true};
+try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&typeof s=='object')save=Object.assign(save,s)}catch(e){}
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+const st=(c,l)=>save.stars[c+'-'+l]||0;
+const unlocked=(c,l)=>l==0||st(c,l-1)>0;
+const built=c=>[0,1,2,3,4].every(l=>st(c,l)>0);
+/* ---------- sound ---------- */
+let ac;
+function beep(f=660,d=.12,type='sine',v=.07){if(!save.sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+d);o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+d)}catch(e){}}
+const sfx={good:()=>{beep(660);setTimeout(()=>beep(880),90)},bad:()=>beep(190,.2,'square',.04),tick:()=>beep(540,.05,'triangle',.05),win:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18),i*110))};
+
+/* ================= BAY 1: ROVER (integers) ================= */
+const RX=v=>480+v*28;
+const cardFx=(pos,c)=>({add:pos+c.n,sub:pos-c.n,subneg:pos+c.n,addneg:pos-c.n,neg:-pos,dbl:pos*2})[c.k];
+const cardLabel=c=>({add:'+ '+c.n,sub:M+' '+c.n,subneg:`${M} (${M}${c.n})`,addneg:`+ (${M}${c.n})`,neg:`× (${M}1)`,dbl:'× 2'})[c.k];
+const cardCode=c=>({add:'pos = pos + '+c.n,sub:'pos = pos - '+c.n,subneg:`pos = pos - (-${c.n})`,addneg:`pos = pos + (-${c.n})`,neg:'pos = pos * -1',dbl:'pos = pos * 2'})[c.k];
+function pipSprite(mood){const eye=mood=='happy'?'<path d="M-9 -33q3 -4 6 0M3 -33q3 -4 6 0" stroke="#38c3c5" stroke-width="2.5" fill="none"/>':'<circle cx="-6" cy="-33" r="3" fill="#38c3c5"/><circle cx="6" cy="-33" r="3" fill="#38c3c5"/>';
+return `<line x1="0" y1="-48" x2="0" y2="-60" stroke="#1d2a33" stroke-width="3"/><circle cx="0" cy="-62" r="4" fill="#ff6a2b" stroke="#1d2a33" stroke-width="2"/><rect x="-24" y="-48" width="48" height="34" rx="9" fill="#ff6a2b" stroke="#1d2a33" stroke-width="3"/><rect x="-15" y="-41" width="30" height="16" rx="5" fill="#1d2a33"/>${eye}<circle cx="-13" cy="-10" r="10" fill="#1d2a33"/><circle cx="13" cy="-10" r="10" fill="#1d2a33"/><circle cx="-13" cy="-10" r="3.5" fill="#9aa5ad"/><circle cx="13" cy="-10" r="3.5" fill="#9aa5ad"/>`}
+const rover={id:'rover',part:'Wheels',topic:'Integers and the number line',
+levels:['Forward and back','Crossing zero','Negatives in disguise','The flip switch','Full control'],
+notes:`<p>Pip's wheel encoders count position as a number: right is positive, left of zero is negative.</p>
+<ul><li><b>Adding</b> a positive number moves right. <b>Subtracting</b> moves left.</li>
+<li><b>Adding a negative</b> is the same as subtracting: <span class="ex">5 + (${M}3) = 2</span></li>
+<li><b>Subtracting a negative</b> is the same as adding (taking away a debt): <span class="ex">5 ${M} (${M}3) = 8</span></li>
+<li><b>× (${M}1)</b> flips you to the other side of zero, same distance: 4 → ${M}4, ${M}6 → 6.</li>
+<li><b>× 2</b> doubles your distance from zero and keeps your side: ${M}3 → ${M}6.</li></ul>
+<p>Each card works once. Park exactly on the flag. Fewer cards = more stars.</p>
+<pre>pos = 5
+pos = pos - (-3)   # Python agrees: pos is now 8</pre>`,
+gen(l,r){const types=[['add','sub'],['add','sub'],['add','sub','subneg','addneg'],['add','sub','subneg','addneg','neg'],['add','sub','subneg','addneg','neg','dbl']][l];
+const len=[2,3,3,3,4][l],extra=[2,2,3,3,3][l];
+const mk=()=>({k:pick(r,types),n:ri(r,1,9)});
+for(let t=0;t<5000;t++){const start=l==0?ri(r,0,6):ri(r,-8,8);let pos=start,ok=true;const sol=[];
+for(let i=0;i<len;i++){const c=mk();if((c.k=='neg'||c.k=='dbl')&&(pos==0||sol.some(s=>s.k==c.k))){ok=false;break}pos=cardFx(pos,c);if(Math.abs(pos)>15||(l==0&&pos<0)){ok=false;break}sol.push(c)}
+if(!ok||pos==start)continue;
+if(l==1&&start*pos>=0)continue;
+if(l>=2&&!sol.some(c=>c.k=='subneg'||c.k=='addneg'))continue;
+if(l==3&&!sol.some(c=>c.k=='neg'))continue;
+if(l==4&&!sol.some(c=>c.k=='dbl'))continue;
+const hand=shuffle(r,[...sol,...Array.from({length:extra},mk)]).map((c,i)=>({...c,id:i}));
+return{start,pos:start,target:pos,hand,hist:[],par:len}}},
+render(p){const fromX=RX(p.from??p.pos);p.from=p.pos;let s='';
+s+=`<rect x="0" y="0" width="480" height="300" fill="var(--tl2)" opacity=".55"/><rect x="480" y="0" width="480" height="300" fill="var(--or2)" opacity=".55"/>`;
+s+=`<text x="24" y="34" font-family="Fredoka,Nunito,sans-serif" font-size="20" fill="var(--tl)">negative side</text><text x="936" y="34" text-anchor="end" font-family="Fredoka,Nunito,sans-serif" font-size="20" fill="var(--or)">positive side</text>`;
+s+=`<line x1="${RX(-15)-12}" y1="220" x2="${RX(15)+12}" y2="220" stroke="var(--ink)" stroke-width="4" stroke-linecap="round"/>`;
+for(let v=-15;v<=15;v++){const big=v%5==0;s+=`<line x1="${RX(v)}" y1="${big?208:213}" x2="${RX(v)}" y2="${big?232:227}" stroke="var(--ink)" stroke-width="${big?3:2}"/>`;s+=`<text x="${RX(v)}" y="${big?256:250}" text-anchor="middle" font-family="JetBrains Mono,Consolas,monospace" font-weight="${big?700:400}" font-size="${big?17:12}" fill="var(--ink)">${um(v)}</text>`}
+s+=`<g transform="translate(${RX(p.target)},220)"><line x1="0" y1="0" x2="0" y2="-120" stroke="var(--ink)" stroke-width="3"/><path d="M0 -120 L34 -108 L0 -96Z" fill="var(--or)" stroke="var(--ink)" stroke-width="2"/><text x="6" y="-128" font-family="Fredoka,Nunito,sans-serif" font-size="16" fill="var(--ink)">park here</text></g>`;
+s+=`<circle cx="${RX(p.start)}" cy="220" r="6" fill="var(--panel)" stroke="var(--ink)" stroke-width="2.5"/>`;
+let pos=p.start;p.hist.forEach((h,i)=>{const c=p.hand[h.id],a=pos,b=cardFx(pos,c);pos=b;const x1=RX(a),x2=RX(b),hgt=34+Math.min(70,Math.abs(b-a)*4)+i*6,col=b>=a?'var(--or)':'var(--tl)';const d=b-a;
+s+=`<path d="M${x1} 205 Q${(x1+x2)/2} ${205-hgt*2} ${x2} 205" fill="none" stroke="${col}" stroke-width="3.5" ${c.k=='neg'||c.k=='dbl'?'stroke-dasharray="7 6"':''} marker-end="url(#ar)"/><text x="${(x1+x2)/2}" y="${200-hgt}" text-anchor="middle" font-family="JetBrains Mono,Consolas,monospace" font-weight="700" font-size="15" fill="${col}">${d>0?'+':''}${um(d)}</text>`});
+s+=`<g class="rov" style="--fx:${fromX}px;transform:translateX(${RX(p.pos)}px)"><g transform="translate(0,220)">${pipSprite(p.pos==p.target?'happy':'')}</g></g>`;
+const stage=`<svg viewBox="0 0 960 300" role="img" aria-label="Number line from ${M}15 to 15. Pip is at ${um(p.pos)}, the flag is at ${um(p.target)}."><defs><marker id="ar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>${s}</svg>`;
+const left=p.hand.filter(c=>!p.hist.some(h=>h.id==c.id)).length;
+const controls=`<div class="grp"><span>Cards</span>${p.hand.map(c=>{const u=p.hist.some(h=>h.id==c.id);return `<button class="card ${u?'used':''}" data-a="card" data-v="${c.id}" ${u||p.done?'disabled':''} aria-label="Card ${cardLabel(c)}">${cardLabel(c)}</button>`}).join('')}</div><div class="grp"><button data-a="undo" ${p.hist.length&&!p.done?'':'disabled'}>Undo</button><button data-a="reset" ${p.hist.length&&!p.done?'':'disabled'}>Reset</button></div>`;
+const code=[`pos = ${p.start}`,`target = ${p.target}`,...p.hist.map(h=>cardCode(p.hand[h.id])),`print(pos)          `].map(esc).join('\n')+cm(`# ${p.pos}`)+'\n'+esc(`print(pos == target)`)+cm(`  # ${p.pos==p.target?'True':'False'}`);
+return{goal:`Pip is at <b>${um(p.pos)}</b>. Drive to the flag at <b>${um(p.target)}</b> using the cards. ${left} card${left==1?'':'s'} left; ${p.par} is enough.`,stage,controls,python:code}},
+act(p,a,v){if(a=='card'){const c=p.hand[+v];if(p.hist.some(h=>h.id==c.id))return;const np=cardFx(p.pos,c);if(Math.abs(np)>15)return{msg:`That would send Pip to ${um(np)}, off the end of the track. Try a different card.`,tone:'bad',sfx:'bad'};
+p.hist.push({id:c.id});const was=p.pos;p.pos=np;
+if(p.pos==p.target){p.done=true;const u=p.hist.length;return{msg:`Parked on ${um(p.target)}!`,tone:'good',win:u<=p.par?3:u==p.par+1?2:1,explain:`Your moves: ${[p.start,...(()=>{let q=p.start;return p.hist.map(h=>q=cardFx(q,p.hand[h.id]))})()].map(um).join(' → ')}.`}}
+const left=p.hand.length-p.hist.length;
+return{msg:`${cardLabel(c)} took Pip from ${um(was)} to ${um(np)}.${left==0?' Out of cards: undo or reset.':''}`,tone:left==0?'bad':'',sfx:'tick'}}
+if(a=='undo'){const h=p.hist.pop();p.pos=p.start;p.hist.forEach(x=>p.pos=cardFx(p.pos,p.hand[x.id]));return{msg:'Undone.'}}
+if(a=='reset'){p.hist=[];p.pos=p.start;return{msg:'Back to the start.'}}}};
+
+/* ================= BAY 2: BRAIN (order of operations) ================= */
+const TPL3=['a o b o c','( a o b ) o c','a o ( b o c )'];
+const TPL4=['a o b o c o d','( a o b ) o c o d','a o ( b o c ) o d','a o b o ( c o d )','( a o b ) o ( c o d )','( a o b o c ) o d','a o ( b o c o d )'];
+const CCFG=[{n:3,ops:['+','-','*'],tpl:[0]},{n:3,ops:['+','-','*'],tpl:[0,1,2]},{n:3,ops:['+','-','*','/'],tpl:[0,1,2]},{n:4,ops:['+','-','*'],tpl:[0,1,2,3,4,5,6]},{n:4,ops:['+','-','*','/','**'],tpl:[0,1,2,3,4,5,6]}];
+function ctoks(p){const T=(p.nums.length==3?TPL3:TPL4)[p.tpl];let oi=0;return T.split(' ').map(t=>'abcd'.includes(t)?p.nums['abcd'.indexOf(t)]:t=='o'?p.ops[oi++]:t)}
+function cparse(toks){let i=0;
+const atom=()=>{const t=toks[i++];if(t=='('){const e=expr();i++;return{...e,paren:true}}return{v:F(t),f:false}};
+const pw=()=>{const b=atom();if(toks[i]=='**'){i++;return{op:'**',l:b,r:pw()}}return b};
+const term=()=>{let a=pw();while(toks[i]=='*'||toks[i]=='/'){const op=toks[i++];a={op,l:a,r:pw()}}return a};
+const expr=()=>{let a=term();while(toks[i]=='+'||toks[i]=='-'){const op=toks[i++];a={op,l:a,r:term()}}return a};
+return expr()}
+function cop(op,a,b){const f=a.f||b.f;
+if(op=='+')return{v:fa(a.v,b.v),f};if(op=='-')return{v:fs(a.v,b.v),f};if(op=='*')return{v:fm(a.v,b.v),f};
+if(op=='/'){if(b.v.n==0)throw'ZeroDivisionError: division by zero';return{v:fdv(a.v,b.v),f:true}}
+if(b.v.d!=1)throw"Pip's chip can't do fractional powers yet";const e=b.v.n;if(Math.abs(e)>12)throw"That power is too big for Pip's chip";
+if(a.v.n==0&&e<0)throw'ZeroDivisionError: 0.0 cannot be raised to a negative power';
+let v=F(1);for(let k=0;k<Math.abs(e);k++)v=fm(v,a.v);if(e<0)v=fdv(F(1),v);if(Math.abs(v.n)>1e12||v.d>1e12)throw"That number is too big for Pip's chip";return{v,f:f||e<0}}
+const leaf=n=>!n.op;
+function cshow(n,inner){if(leaf(n)){const s=pyNum(n.v,n.f);return inner&&s.startsWith('-')?'('+s+')':s}const s=cshow(n.l,true)+' '+n.op+' '+cshow(n.r,true);return n.paren?'('+s+')':s}
+function cred(n){if(!leaf(n.l))return{...n,l:cred(n.l)};if(!leaf(n.r))return{...n,r:cred(n.r)};return cop(n.op,n.l,n.r)}
+function ctrace(toks){let t=cparse(toks);const steps=[cshow(t)];try{while(!leaf(t)){t=cred(t);steps.push(cshow(t))}return{steps,v:t.v,f:t.f}}catch(e){return{steps,err:String(e)}}}
+const calc={id:'calc',part:'Brain',topic:'Order of operations, written as Python',
+levels:['Times before plus','Parentheses','Division makes decimals','Four numbers','Powers'],
+notes:`<p>Pip's brain runs Python, and Python follows the order of operations (PEMDAS):</p>
+<ul><li><b>P</b>arentheses first, then <b>E</b>xponents (<code>**</code>),</li>
+<li>then <b>M</b>ultiply <code>*</code> and <b>D</b>ivide <code>/</code>, left to right,</li>
+<li>then <b>A</b>dd <code>+</code> and <b>S</b>ubtract <code>-</code>, left to right.</li></ul>
+<div class="ex"><code>3 + 4 * 2</code> is 11, but <code>(3 + 4) * 2</code> is 14.</div>
+<ul><li>In Python <code>*</code> means times and <code>**</code> means power: <code>2 ** 3</code> is 8.</li>
+<li><code>/</code> always gives a decimal number (a "float"): <code>6 / 3</code> is <code>2.0</code>.</li>
+<li>Dividing by zero crashes a program with a <code>ZeroDivisionError</code>.</li></ul>
+<p>Click an operator to change it, choose where the parentheses go, then press Run. Fewer runs = more stars.</p>`,
+gen(l,r){const c=CCFG[l];
+for(let t=0;t<5000;t++){const nums=Array.from({length:c.n},()=>ri(r,l==4?2:1,9));const ops=nums.slice(1).map(()=>pick(r,c.ops));const tpl=pick(r,c.tpl);
+if(l==4&&!ops.includes('**'))continue;if(l==2&&!ops.includes('/'))continue;if(l==0&&!ops.includes('*'))continue;
+const q={nums,ops,tpl};const tr=ctrace(ctoks(q));if(tr.err||tr.v.d!=1||Math.abs(tr.v.n)>150)continue;
+if(tpl!=0){const tr0=ctrace(ctoks({...q,tpl:0}));if(!tr0.err&&feq(tr0.v,tr.v))continue}
+if(l>=1&&tpl==0&&r()<.6)continue;
+const start={nums,ops:ops.map(()=>'+'),tpl:0};const ts=ctrace(ctoks(start));if(feq(ts.v,tr.v))continue;
+return{nums,ops:start.ops,tpl:0,allow:c.ops,tpls:c.tpl,target:tr.v.n,runs:0,last:null}}},
+render(p){const toks=ctoks(p);let oi=0;
+const ed=`<div class="editor" aria-label="Code editor"><span class="var">power</span><span>=</span>${toks.map(t=>t=='('||t==')'?`<span class="pp">${t}</span>`:typeof t=='number'?`<span>${t}</span>`:`<button data-a="op" data-v="${oi++}" ${p.done?'disabled':''} aria-label="Operator ${t}, click to change">${t}</button>`).join('')}</div>`;
+const L=p.last;const out=L?(L.err?'error':pyNum(L.v,L.f)):'?';const hit=L&&!L.err&&feq(L.v,F(p.target));
+const meterMax=Math.max(20,Math.abs(p.target)*1.5,L&&!L.err?Math.abs(L.v.n/L.v.d)*1.1:0);const mx=v=>clamp(500+v/meterMax*400,90,910);
+let s=`<rect x="0" y="0" width="960" height="250" fill="var(--panel)"/>`;
+s+=`<g transform="translate(110,120)"><rect x="-80" y="-80" width="160" height="150" rx="30" fill="#ff6a2b" stroke="#1d2a33" stroke-width="4"/><rect x="-60" y="-58" width="120" height="70" rx="14" fill="#1d2a33"/>${hit?'<path d="M-34 -24q8 -10 16 0M18 -24q8 -10 16 0" stroke="#38c3c5" stroke-width="5" fill="none"/>':L&&L.err?'<path d="M-34 -34l14 14M-20 -34l-14 14M20 -34l14 14M34 -34l-14 14" stroke="#ff6b63" stroke-width="5"/>':'<circle cx="-26" cy="-24" r="8" fill="#38c3c5"/><circle cx="26" cy="-24" r="8" fill="#38c3c5"/>'}<rect x="-40" y="28" width="80" height="22" rx="6" fill="#1d2a33"/>${[0,1,2,3].map(i=>`<rect x="${-32+i*18}" y="33" width="10" height="12" fill="${L&&i<=(hit?3:1)?'#ffd166':'#3a4650'}"/>`).join('')}<line x1="0" y1="-80" x2="0" y2="-100" stroke="#1d2a33" stroke-width="5"/><circle cx="0" cy="-104" r="8" fill="${hit?'#38c3c5':'#ffd166'}" stroke="#1d2a33" stroke-width="3"/></g>`;
+s+=`<text x="260" y="60" font-family="Fredoka,Nunito,sans-serif" font-size="22" fill="var(--muted)">power needed</text><text x="260" y="112" font-family="JetBrains Mono,Consolas,monospace" font-weight="700" font-size="54" fill="var(--ink)">${um(p.target)}</text>`;
+s+=`<text x="560" y="60" font-family="Fredoka,Nunito,sans-serif" font-size="22" fill="var(--muted)">last run printed</text><text x="560" y="112" font-family="JetBrains Mono,Consolas,monospace" font-weight="700" font-size="54" fill="${L?(hit?'var(--tl)':'var(--bad)'):'var(--muted)'}">${esc(out.replace('-',M))}</text>`;
+s+=`<line x1="100" y1="190" x2="900" y2="190" stroke="var(--line)" stroke-width="10" stroke-linecap="round"/><line x1="500" y1="178" x2="500" y2="202" stroke="var(--muted)" stroke-width="2"/><text x="500" y="226" text-anchor="middle" font-family="JetBrains Mono,Consolas,monospace" font-size="13" fill="var(--muted)">0</text>`;
+s+=`<g transform="translate(${mx(p.target)},190)"><path d="M0 -14 L10 -30 H-10Z" fill="var(--ink)"/><text y="-36" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-size="15" fill="var(--ink)">target</text></g>`;
+if(L&&!L.err)s+=`<g transform="translate(${mx(L.v.n/L.v.d)},190)"><circle r="11" fill="${hit?'var(--tl)':'var(--or)'}" stroke="var(--ink)" stroke-width="3"/></g>`;
+const stage=`<svg viewBox="0 0 960 250" role="img" aria-label="Pip's brain needs power ${p.target}. Last output ${out}.">${s}</svg>`;
+const T=p.nums.length==3?TPL3:TPL4;
+const controls=`<div style="flex:1 1 100%">${ed}</div>${p.tpls.length<2?'':`<div class="grp"><span>Parentheses</span>${p.tpls.map(k=>`<button class="tpl" data-a="tpl" data-v="${k}" aria-pressed="${p.tpl==k}" ${p.done?'disabled':''}>${esc(ctoks({...p,tpl:k}).join(' ').replace(/\( /g,'(').replace(/ \)/g,')'))}</button>`).join('')}</div>`}<div class="grp"><button class="go" data-a="run" ${p.done?'disabled':''}>Run ▶</button><span>runs: ${p.runs}</span></div>`;
+const src=ctoks(p).join(' ').replace(/\( /g,'(').replace(/ \)/g,')');
+let code=esc(`power = ${src}`)+'\n'+esc('print(power)')+'\n';
+if(L){code+=cm(L.err?`# ${L.err}`:`# output: ${out}`)+'\n'+cm('# how Python worked it out:')+'\n'+cm('#   '+L.steps.join('  →  '))}else code+=cm('# press Run to see the output');
+return{goal:`Make Pip's brain print exactly <b>${um(p.target)}</b>. The numbers are fixed; you choose the operators and the parentheses.`,stage,controls,python:code}},
+act(p,a,v){p.from=null;
+if(a=='op'){const i=+v,k=p.allow.indexOf(p.ops[i]);p.ops[i]=p.allow[(k+1)%p.allow.length];return{sfx:'tick'}}
+if(a=='tpl'){p.tpl=+v;return{sfx:'tick'}}
+if(a=='run'){p.runs++;const tr=ctrace(ctoks(p));p.last=tr;
+if(tr.err)return{msg:`Crash! ${tr.err}`,tone:'bad',sfx:'bad'};
+const out=pyNum(tr.v,tr.f);
+if(feq(tr.v,F(p.target))){p.done=true;return{msg:`Printed ${out.replace('-',M)}. Pip's brain is powered!`,tone:'good',win:p.runs<=1?3:p.runs==2?2:1,explain:`Python worked it out: ${tr.steps.join(' → ')}`}}
+const v2=tr.v.n/tr.v.d;return{msg:`Printed ${out.replace('-',M)}: ${v2>p.target?'too high':'too low'}. Read the steps in the Python corner to see the order Python used.`,tone:'bad',sfx:'bad'}}}};
+
+/* ================= BAY 3: BALANCE (equations) ================= */
+const side=(x,c)=>({x:F(x),c:F(c)});
+const wgt=(s,x)=>fa(fm(s.x,F(x)),s.c);
+function fside(s){const out=[];const c=s.x;
+if(c.n!=0){const k=c.n==1?'':c.n==-1?M:um(c.n);out.push(c.d==1?k+'x':k+'x/'+c.d)}
+if(s.c.n!=0||!out.length){if(out.length)out.push(s.c.n<0?M+' '+fu(F(-s.c.n,s.c.d)):'+ '+fu(s.c));else out.push(fu(s.c))}
+return out.join(' ')}
+const feqn=(L,R)=>fside(L)+' = '+fside(R);
+function bpar(L,R){let best=9;for(const [A,B] of [[L,R],[R,L]]){const co=fs(A.x,B.x);if(co.n==0)continue;let s=(B.x.n!=0?1:0)+(A.c.n!=0?1:0)+(feq(co,F(1))?0:1);best=Math.min(best,s)}return best}
+const bal={id:'bal',part:'Balance sensor',topic:'Solving equations',
+levels:['One step: add or subtract','One step: multiply or divide','Two steps','x on both sides','Negatives and balloons'],
+notes:`<p>An equation is a balanced scale. Each <b>x</b> box has the same hidden weight. Your job: get one x alone on a side, so the other side shows its weight.</p>
+<ul><li>Whatever you do to one side, do to the other, or the scale tips.</li>
+<li>Undo what was done to x, in reverse order. If x was ×3 then +4, first take away 4, then divide by 3. These are <b>inverse operations</b>.</li>
+<li><b>Balloons</b> are negative: they pull up. Adding 5 to a side with a ${M}5 balloon cancels it.</li>
+<li>x on both sides? Take the x's away from one side first.</li>
+<li>Check your answer by putting it back in: 3·5 + 4 = 19 ✓</li></ul>
+<div class="ex">3x + 4 = 19 → subtract 4 from both sides → 3x = 15 → divide both sides by 3 → x = 5</div>
+<p>Pick an operation and an amount, then apply it to a side. Solve it in as few steps as you can.</p>
+<pre>x = (19 - 4) / 3   # once you know the steps, code can solve any equation like it
+print(x)           # 5.0</pre>`,
+gen(l,r){for(let t=0;t<5000;t++){let L,R,x;
+if(l==0){x=ri(r,-4,14);const b=ri(r,-9,15);if(b==0)continue;L=side(1,b);R=side(0,x+b)}
+else if(l==1){if(r()<.6){const a=ri(r,2,9);x=ri(r,-6,12);if(x==0)continue;L=side(a,0);R=side(0,a*x)}else{const a=ri(r,2,6),k=ri(r,-4,8);if(k==0)continue;x=a*k;L={x:F(1,a),c:F(0)};R=side(0,k)}}
+else if(l==2){const a=ri(r,2,9),b=ri(r,-15,15);x=ri(r,-5,10);if(b==0||x==0)continue;L=side(a,b);R=side(0,a*x+b)}
+else if(l==3){const a=ri(r,3,9),c=ri(r,1,a-1),b=ri(r,-12,12);x=ri(r,-3,10);if(x==0)continue;L=side(a,b);R=side(c,(a-c)*x+b)}
+else{x=ri(r,-8,8);if(x==0)continue;if(r()<.5){const a=ri(r,2,6),b=ri(r,-12,12);L=side(-a,b);R=side(0,-a*x+b)}else{const a=ri(r,1,5),c=ri(r,a+1,a+5),b=ri(r,-10,10);L=side(a,b);R=side(c,(a-c)*x+b)}}
+if(Math.abs(wgt(R,x).n)>90)continue;if(r()<.35)[L,R]=[R,L];
+return{L,R,x,L0:L,R0:R,op:'-',term:'n',amt:1,hist:[],steps:0,par:bpar(L,R),log:[]}}},
+render(p){const wl=wgt(p.L,p.x),wr=wgt(p.R,p.x),diff=(wl.n/wl.d)-(wr.n/wr.d);const ang=diff==0?0:-clamp(diff*1.5+(diff>0?4:-4),-13,13);
+const a=ang*Math.PI/180,co=Math.cos(a),sn=Math.sin(a),cx=480,cy=110,arm=290;
+const Lx=cx-arm*co,Ly=cy-arm*sn,Rx=cx+arm*co,Ry=cy+arm*sn;
+const pan=(S,x,y)=>{let g=`<line x1="${x}" y1="${y}" x2="${x-90}" y2="${y+88}" stroke="var(--ink)" stroke-width="2"/><line x1="${x}" y1="${y}" x2="${x+90}" y2="${y+88}" stroke="var(--ink)" stroke-width="2"/><path d="M${x-110} ${y+88} H${x+110} L${x+92} ${y+102} H${x-92}Z" fill="var(--steel)" stroke="var(--ink)" stroke-width="3"/>`;
+const items=[],balloons=[];const xc=S.x;
+if(xc.n!=0){if(xc.d==1&&Math.abs(xc.n)<=6){for(let i=0;i<Math.abs(xc.n);i++)(xc.n>0?items:balloons).push({t:'x'})}else (xc.n>0?items:balloons).push({t:'x',lab:(xc.d==1?um(Math.abs(xc.n)):Math.abs(xc.n)+'/'+xc.d)+'x'})}
+if(S.c.n!=0)(S.c.n>0?items:balloons).push({t:'c',lab:fu(S.c)});
+const wOf=it=>it.t=='x'?(it.lab?60:34):Math.max(46,String(it.lab).length*13+18);
+const tw=items.reduce((s,it)=>s+wOf(it)+5,-5);let px=x-tw/2;
+items.forEach(it=>{const w=wOf(it);if(it.t=='x')g+=`<rect x="${px}" y="${y+54}" width="${w}" height="34" rx="6" fill="#ff6a2b" stroke="#1d2a33" stroke-width="2.5"/><text x="${px+w/2}" y="${y+77}" text-anchor="middle" font-family="JetBrains Mono,Consolas,monospace" font-weight="700" font-size="${it.lab?15:19}" fill="#1d1208">${it.lab||'x'}</text>`;else g+=`<path d="M${px+6} ${y+50} H${px+w-6} L${px+w} ${y+88} H${px}Z" fill="#1d2a33" stroke="#1d2a33" stroke-width="2"/><text x="${px+w/2}" y="${y+77}" text-anchor="middle" font-family="JetBrains Mono,Consolas,monospace" font-weight="700" font-size="18" fill="#ffd166">${it.lab}</text>`;px+=w+5});
+const bw=balloons.length;balloons.forEach((b,i)=>{const bx=x+(i-(bw-1)/2)*44,by=y-6-(i%2)*14;g+=`<line x1="${bx}" y1="${by+22}" x2="${x+(i-(bw-1)/2)*12}" y2="${y+88}" stroke="var(--ink)" stroke-width="1.5"/><ellipse cx="${bx}" cy="${by}" rx="${b.t=='c'?Math.max(21,String(b.lab).length*7+4):21}" ry="24" fill="#e8483f" stroke="#1d2a33" stroke-width="2.5"/><text x="${bx}" y="${by+6}" text-anchor="middle" font-family="JetBrains Mono,Consolas,monospace" font-weight="700" font-size="${b.lab&&b.lab.length>4?12:16}" fill="#fff">${b.t=='x'?(b.lab?M+b.lab:M+'x'):b.lab}</text>`});
+return g};
+let s=`<text x="480" y="40" text-anchor="middle" font-family="JetBrains Mono,Consolas,monospace" font-weight="700" font-size="32" fill="var(--ink)">${feqn(p.L,p.R)}</text>`;
+s+=`<path d="M${cx} ${cy} L${cx-46} 330 H${cx+46}Z" fill="var(--steel)" stroke="var(--ink)" stroke-width="3"/><rect x="${cx-90}" y="326" width="180" height="14" rx="5" fill="var(--ink)"/>`;
+s+=`<line x1="${Lx}" y1="${Ly}" x2="${Rx}" y2="${Ry}" stroke="var(--ink)" stroke-width="10" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="11" fill="#ff6a2b" stroke="var(--ink)" stroke-width="3"/>`;
+s+=pan(p.L,Lx,Ly)+pan(p.R,Rx,Ry);
+s+=`<text x="${cx}" y="76" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-size="17" fill="${diff==0?'var(--tl)':'var(--bad)'}">${diff==0?'balanced':'tipped!'}</text>`;
+const stage=`<svg viewBox="0 0 960 350" role="img" aria-label="Balance scale showing ${feqn(p.L,p.R)}. ${diff==0?'Balanced.':'Tipped.'}">${s}</svg>`;
+const xOk=p.op=='+'||p.op=='-';
+const controls=`<div class="grp"><span>Do</span>${[['+','add'],['-',M],['*','×'],['/','÷']].map(([o,lab])=>`<button data-a="op" data-v="${o}" aria-pressed="${p.op==o}" aria-label="${o}">${lab}</button>`).join('')}<input id="amt" type="number" data-in="amt" value="${p.amt}" min="-30" max="30" aria-label="Amount">${xOk?`<button data-a="term" data-v="n" aria-pressed="${p.term=='n'}">number</button><button data-a="term" data-v="x" aria-pressed="${p.term=='x'}">x's</button>`:''}</div><div class="grp"><span>to</span><button data-a="apply" data-v="L" ${p.done?'disabled':''}>left side</button><button class="go" data-a="apply" data-v="B" ${p.done?'disabled':''}>both sides</button><button data-a="apply" data-v="R" ${p.done?'disabled':''}>right side</button></div><div class="grp"><button data-a="undo" ${p.hist.length&&!p.done?'':'disabled'}>Undo</button><button data-a="reset" ${p.hist.length&&!p.done?'':'disabled'}>Reset</button><span>steps: ${p.steps}</span></div>`;
+const A=s=>s.replace(/−/g,'-');
+let code=cm('# '+A(feqn(p.L0,p.R0)))+'\n'+p.log.map(t=>cm('# '+A(t))).join('\n');
+if(p.done){const isInt=[p.L0.x,p.R0.x].every(f=>f.d==1);if(isInt){const lx=p.L0.x.n-p.R0.x.n,num=`${p.R0.c.n} - ${p.L0.c.n<0?'('+p.L0.c.n+')':p.L0.c.n}`;const den=p.R0.x.n==0?(lx<0?'('+lx+')':String(lx)):`(${p.L0.x.n} - ${p.R0.x.n<0?'('+p.R0.x.n+')':p.R0.x.n})`;code+='\n'+esc(`x = (${num}) / ${den}`)+'\n'+esc('print(x)')+cm(`   # ${pyF((p.R0.c.n-p.L0.c.n)/lx)}`)}}
+else if(!p.log.length)code+=cm('# your steps will appear here');
+return{goal:`Find the weight of one <b>x</b> box. Get x alone on one side and keep the scale balanced. ${p.par} step${p.par==1?'':'s'} is enough.`,stage,controls,python:code}},
+act(p,a,v){
+if(a=='op'){p.op=v;if(v=='*'||v=='/')p.term='n';return{sfx:'tick'}}
+if(a=='term'){p.term=v;return{sfx:'tick'}}
+if(a=='undo'){const h=p.hist.pop();p.L=h.L;p.R=h.R;p.log.pop();p.steps++;return{msg:'Undone (that still counts as a step).'}}
+if(a=='reset'){p.L=p.L0;p.R=p.R0;p.hist=[];p.log=[];p.steps=0;return{msg:'Fresh start.'}}
+if(a=='apply'){const n=parseInt(document.getElementById('amt')?.value??p.amt,10);if(!Number.isFinite(n))return{msg:'Type a whole number for the amount.',tone:'bad',sfx:'bad'};p.amt=n;
+if(n==0&&p.op=='*')return{msg:'Multiplying by 0 turns everything into 0 and wipes out the equation. Pick another number.',tone:'bad',sfx:'bad'};
+if(n==0&&p.op=='/')return{msg:'You can’t divide by zero, on paper or in Python (ZeroDivisionError).',tone:'bad',sfx:'bad'};
+if(n==0)return{msg:'Adding or subtracting 0 changes nothing.',tone:'bad',sfx:'bad'};
+const ap=s=>{const k=F(n);if(p.op=='+')return p.term=='x'?{x:fa(s.x,k),c:s.c}:{x:s.x,c:fa(s.c,k)};if(p.op=='-')return p.term=='x'?{x:fs(s.x,k),c:s.c}:{x:s.x,c:fs(s.c,k)};if(p.op=='*')return{x:fm(s.x,k),c:fm(s.c,k)};return{x:fdv(s.x,k),c:fdv(s.c,k)}};
+p.hist.push({L:p.L,R:p.R});if(v!='R')p.L=ap(p.L);if(v!='L')p.R=ap(p.R);p.steps++;
+const opl={'+':'+','-':M,'*':'×','/':'÷'}[p.op]+' '+(n<0?'('+um(n)+')':n)+(p.term=='x'&&(p.op=='+'||p.op=='-')?'x':'');
+p.log.push(`${v=='B'?'both sides':v=='L'?'left side only':'right side only'} ${opl}   ->   ${feqn(p.L,p.R)}`);
+const wl=wgt(p.L,p.x),wr=wgt(p.R,p.x);
+if(!feq(wl,wr))return{msg:`The scale tipped: you changed only the ${v=='L'?'left':'right'} side. Do the same to the other side to balance it again.`,tone:'bad',sfx:'bad'};
+if(p.L.x.n==0&&p.R.x.n==0)return{msg:'All the x boxes vanished, so this tells you nothing about x. Undo and try another move.',tone:'bad',sfx:'bad'};
+const solo=(A,B)=>feq(A.x,F(1))&&A.c.n==0&&B.x.n==0;
+if(solo(p.L,p.R)||solo(p.R,p.L)){p.done=true;const xs=um(p.x);return{msg:`x = ${xs}. One box weighs ${xs}.`,tone:'good',win:p.steps<=p.par?3:p.steps<=p.par+2?2:1,explain:`Check: put ${xs} back in for x: ${feqn(p.L0,p.R0).replace(/(\d*)x/g,(m,d)=>(d?d+'·':'')+'('+xs+')')} → both sides weigh ${fu(wgt(p.L0,p.x))} ✓`}}
+return{msg:`Still balanced: ${feqn(p.L,p.R)}.`,sfx:'tick'}}}};
+
+/* ================= BAY 4: GEARBOX (fractions & ratios) ================= */
+const TEETH=[8,10,12,16,20,24,30,36,40,48,60];
+const gR=t=>t*1.45+12;
+function gearD(t,r){const ri=r-8,s=2*Math.PI/t;let d='';for(let i=0;i<t;i++){const a=i*s;[[ri,a],[r,a+.18*s],[r,a+.42*s],[ri,a+.6*s]].forEach(([rr,aa],k)=>{d+=(i==0&&k==0?'M':'L')+(rr*Math.cos(aa)).toFixed(1)+' '+(rr*Math.sin(aa)).toFixed(1)})}return d+'Z'}
+function gearSvg(t,x,y,fill,anim,label){const r=gR(t);return `<g transform="translate(${x},${y})"><g class="gear" ${anim}><path d="${gearD(t,r)}" fill="${fill}" stroke="#1d2a33" stroke-width="2.5"/><circle r="${r*.55}" fill="none" stroke="#1d2a3355" stroke-width="2"/><line x1="0" y1="0" x2="${r*.75}" y2="0" stroke="#1d2a33" stroke-width="4" stroke-linecap="round"/><circle r="7" fill="#1d2a33"/></g>${label?`<text y="${-r-10}" text-anchor="middle" font-family="JetBrains Mono,Consolas,monospace" font-weight="700" font-size="15" fill="var(--ink)">${label}</text>`:''}</g>`}
+const gearbox={id:'gear',part:'Gearbox',topic:'Fractions and ratios',
+levels:['Slow it down','Speed it up','Two stages','Bigger motors','Which way round?'],
+notes:`<p>Pip's motor spins fast. Gears trade speed for strength, and the math is fractions.</p>
+<ul><li>Output speed = input speed × <b>driver teeth / driven teeth</b>.</li>
+<li>Small gear driving a big gear → slower but stronger. Big driving small → faster.</li>
+<li>Simplify fractions to see the ratio: <span class="ex">12/36 = 1/3</span> (divide top and bottom by 12).</li>
+<li>Two stages multiply: <span class="ex">12/36 × 40/20 = 1/3 × 2 = 2/3</span></li>
+<li>Every time two gears mesh, the direction flips. The motor turns clockwise, so one mesh gives counter-clockwise and two give clockwise again.</li></ul>
+<pre>motor = 120
+rpm = motor * 12 / 36
+print(rpm)   # 40.0</pre>
+<p>Choose gears, then Spin. Fewer spins = more stars.</p>`,
+gen(l,r){for(let t=0;t<8000;t++){const Mo=pick(r,l>=3?[100,150,200,300,360]:[60,90,120,180,240]);const st2=l==2||l==3||(l==4&&r()<.6);
+const d1=pick(r,TEETH),n1=pick(r,TEETH);if(d1==n1)continue;if(l==0&&d1>n1)continue;if(l==1&&d1<n1)continue;
+let d2=24,n2=24;if(st2){d2=pick(r,TEETH);n2=pick(r,TEETH);if(d2==n2)continue}
+const rpm=F(Mo*d1*(st2?d2:1),n1*(st2?n2:1));if(rpm.d!=1||rpm.n==Mo||rpm.n<5||rpm.n>900)continue;
+return{Mo,target:rpm.n,dir:st2?'cw':'ccw',stages:l==4?1:st2?2:1,toggle:l==4,slots:[24,24,24,24],spins:0,last:null}}},
+render(p){const two=p.stages==2,sl=p.slots,L=p.last;const live=L&&L.key==sl.join()+p.stages;
+const r1=gR(sl[0]),r2=gR(sl[1]),r3=gR(sl[2]),r4=gR(sl[3]),cy=190;
+const x1=70+r1,x2=x1+r1+r2+2,x4=x2+r3+r4+2;
+const an=(rpm,cw)=>live&&rpm?`style="animation:spin ${clamp(240/rpm,.25,40).toFixed(2)}s linear infinite ${cw?'':'reverse'}"`:'';
+const rA=p.Mo,rB=p.Mo*sl[0]/sl[1],rC=rB*sl[2]/sl[3];
+let s='';
+s+=`<rect x="8" y="${cy-44}" width="70" height="88" rx="12" fill="#3a4650" stroke="#1d2a33" stroke-width="3"/><text x="43" y="${cy+66}" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-size="16" fill="var(--ink)">motor</text><text x="43" y="${cy+86}" text-anchor="middle" font-family="JetBrains Mono,Consolas,monospace" font-size="14" fill="var(--muted)">${p.Mo} rpm ↻</text>`;
+const wheelX=two?x4:x2,wheelR=(two?r4:r2)+22,wheelRpm=two?rC:rB,wheelCw=two;
+s+=`<g transform="translate(${wheelX},${cy})"><g class="gear" ${an(wheelRpm,wheelCw)}><circle r="${wheelR}" fill="#1d2a33"/>${Array.from({length:16},(_,i)=>{const a=i/16*2*Math.PI;return `<line x1="${(wheelR-3)*Math.cos(a)}" y1="${(wheelR-3)*Math.sin(a)}" x2="${(wheelR-12)*Math.cos(a)}" y2="${(wheelR-12)*Math.sin(a)}" stroke="#56636d" stroke-width="5"/>`}).join('')}</g></g>`;
+s+=gearSvg(sl[0],x1,cy,'#b9c3ca',an(rA,true),sl[0]+'T');
+s+=gearSvg(sl[1],x2,cy,'#ff6a2b',an(rB,false),two?'':sl[1]+'T');
+if(two){s+=gearSvg(sl[2],x2,cy,'#38c3c5cc',an(rB,false),'');s+=`<text x="${x2}" y="${cy-Math.max(r2,r3)-10}" text-anchor="middle" font-family="JetBrains Mono,Consolas,monospace" font-weight="700" font-size="15" fill="var(--ink)">${sl[1]}T + ${sl[2]}T</text>`;s+=gearSvg(sl[3],x4,cy,'#ff9a6b',an(rC,true),sl[3]+'T')}
+s+=`<text x="${wheelX}" y="${cy+wheelR+24}" text-anchor="middle" font-family="Fredoka,Nunito,sans-serif" font-size="16" fill="var(--ink)">Pip's wheel</text>`;
+const maxR=Math.max(r1,r2,two?r3:0,wheelR),k=Math.min(1.8,620/(wheelX+wheelR+10),150/maxR);
+s=`<rect x="0" y="0" width="960" height="360" fill="var(--panel)"/><g transform="translate(16 ${cy}) scale(${k.toFixed(3)}) translate(0 ${-cy})">${s}</g>`;
+const dirTxt=d=>d=='cw'?'clockwise ↻':'counter-clockwise ↺';
+s+=`<text x="944" y="40" text-anchor="end" font-family="Fredoka,Nunito,sans-serif" font-size="18" fill="var(--muted)">wheel needs</text><text x="944" y="78" text-anchor="end" font-family="JetBrains Mono,Consolas,monospace" font-weight="700" font-size="34" fill="var(--ink)">${p.target} rpm</text><text x="944" y="102" text-anchor="end" font-family="Fredoka,Nunito,sans-serif" font-size="17" fill="var(--ink)">${dirTxt(p.dir)}</text>`;
+if(live)s+=`<text x="944" y="140" text-anchor="end" font-family="Fredoka,Nunito,sans-serif" font-size="18" fill="var(--muted)">wheel now</text><text x="944" y="176" text-anchor="end" font-family="JetBrains Mono,Consolas,monospace" font-weight="700" font-size="30" fill="${L.ok?'var(--tl)':'var(--bad)'}">${esc(L.rpmTxt)} rpm</text><text x="944" y="200" text-anchor="end" font-family="Fredoka,Nunito,sans-serif" font-size="17" fill="${L.dirOk?'var(--ink)':'var(--bad)'}">${dirTxt(L.dir)}</text>`;
+const stage=`<svg viewBox="0 0 960 360" role="img" aria-label="Gear train. Motor ${p.Mo} rpm. Wheel needs ${p.target} rpm ${dirTxt(p.dir)}.">${s}</svg>`;
+const names=two?['Motor gear','Middle gear A (meshes with motor)','Middle gear B (same axle)','Wheel gear']:['Motor gear','Wheel gear'];const idx=two?[0,1,2,3]:[0,1];
+const controls=idx.map((k,i)=>`<div class="grp"><span>${names[i]}</span><button data-a="tooth" data-v="${k}:-1" aria-label="Fewer teeth" ${p.done?'disabled':''}>‹</button><b style="min-width:3.2em;text-align:center">${sl[k]} T</b><button data-a="tooth" data-v="${k}:1" aria-label="More teeth" ${p.done?'disabled':''}>›</button></div>`).join('')+(p.toggle?`<div class="grp"><span>Stages</span><button data-a="stages" data-v="1" aria-pressed="${p.stages==1}" ${p.done?'disabled':''}>1</button><button data-a="stages" data-v="2" aria-pressed="${p.stages==2}" ${p.done?'disabled':''}>2</button></div>`:'')+`<div class="grp"><button class="go" data-a="spin" ${p.done?'disabled':''}>Spin ↻</button><span>spins: ${p.spins}</span></div>`;
+const expr=two?`motor * ${sl[0]} / ${sl[1]} * ${sl[2]} / ${sl[3]}`:`motor * ${sl[0]} / ${sl[1]}`;
+let code=esc(`motor = ${p.Mo}`)+'\n'+esc(`rpm = ${expr}`)+'\n'+esc('print(rpm)');
+code+=live?cm(`   # ${L.py}`):cm('   # press Spin');
+code+='\n'+cm(two?'# two meshes: direction flips twice -> clockwise':'# one mesh: direction flips -> counter-clockwise');
+return{goal:`Make Pip's wheel turn at <b>${p.target} rpm, ${dirTxt(p.dir)}</b>. The motor gives ${p.Mo} rpm clockwise.`,stage,controls,python:code}},
+act(p,a,v){
+if(a=='tooth'){const [k,d]=v.split(':').map(Number);const i=TEETH.indexOf(p.slots[k]);p.slots[k]=TEETH[clamp(i+d,0,TEETH.length-1)];return{sfx:'tick'}}
+if(a=='stages'){p.stages=+v;return{sfx:'tick'}}
+if(a=='spin'){p.spins++;const sl=p.slots,two=p.stages==2;const fr=two?fm(F(sl[0],sl[1]),F(sl[2],sl[3])):F(sl[0],sl[1]);const rpm=fm(F(p.Mo),fr);
+let js=p.Mo*sl[0]/sl[1];if(two)js=js*sl[2]/sl[3];
+const dir=two?'cw':'ccw',dirOk=dir==p.dir,rpmOk=feq(rpm,F(p.target)),ok=dirOk&&rpmOk;
+const rpmTxt=rpm.d==1?String(rpm.n):(rpm.n/rpm.d).toFixed(1);
+p.last={key:sl.join()+p.stages,ok,dir,dirOk,rpmTxt,py:pyF(js)};
+const mathTxt=two?`${p.Mo} × ${sl[0]}/${sl[1]} × ${sl[2]}/${sl[3]} = ${p.Mo} × ${fasc(fr)} = ${rpmTxt}`:`${p.Mo} × ${sl[0]}/${sl[1]} = ${p.Mo} × ${fasc(fr)} = ${rpmTxt}`;
+if(ok){p.done=true;return{msg:`${mathTxt} rpm. The wheel is right on speed!`,tone:'good',win:p.spins<=1?3:p.spins==2?2:1,explain:`Ratio ${two?`${sl[0]}/${sl[1]} × ${sl[2]}/${sl[3]}`:`${sl[0]}/${sl[1]}`} simplifies to ${fasc(fr)}, so the wheel turns ${fasc(fr)} as fast as the motor.`}}
+if(rpmOk&&!dirOk)return{msg:`${mathTxt} rpm: right speed, but the wheel spins the wrong way. Count the meshes.`,tone:'bad',sfx:'bad'};
+return{msg:`${mathTxt} rpm: ${rpm.n/rpm.d>p.target?'too fast':'too slow'}.${dirOk?'':' And the direction is wrong too.'}`,tone:'bad',sfx:'bad'}}}};
+
+/* ================= BAY 5: ARM (coordinates & lines) ================= */
+const AX=x=>240+x*34,AY=y=>240-y*34;
+const SPR=['nut','chip','cell'];
+function sprite(k,x,y,dim){const o=dim?' opacity=".25"':'';if(k=='nut')return `<polygon${o} points="${[0,1,2,3,4,5].map(i=>{const a=i*Math.PI/3+Math.PI/6;return(x+12*Math.cos(a)).toFixed(1)+','+(y+12*Math.sin(a)).toFixed(1)}).join(' ')}" fill="#b9c3ca" stroke="#1d2a33" stroke-width="2.5"/><circle${o} cx="${x}" cy="${y}" r="4.5" fill="var(--panel)" stroke="#1d2a33" stroke-width="2"/>`;
+if(k=='chip')return `<g${o}>${[-6,0,6].map(d=>`<line x1="${x+d}" y1="${y-14}" x2="${x+d}" y2="${y+14}" stroke="#1d2a33" stroke-width="2.5"/>`).join('')}<rect x="${x-10}" y="${y-10}" width="20" height="20" rx="3" fill="#1d2a33"/><circle cx="${x-4}" cy="${y-4}" r="2" fill="#ffd166"/></g>`;
+return `<g${o}><rect x="${x-8}" y="${y-13}" width="16" height="26" rx="3" fill="#ff6a2b" stroke="#1d2a33" stroke-width="2.5"/><rect x="${x-4}" y="${y-17}" width="8" height="4" fill="#1d2a33"/><path d="M${x-2} ${y-6}l5 0l-4 6h4l-6 7l2-6h-4z" fill="#1d1208"/></g>`}
+const MLIST=[F(-3),F(-2),F(-1),F(-1,2),F(-1,3),F(0),F(1,3),F(1,2),F(1),F(2),F(3)];
+const arm={id:'arm',part:'Arm',topic:'Coordinates and straight lines',
+levels:['Pick up parts','All four quadrants','Read the work order','Drive a straight line','Fractional slopes'],
+notes:`<p>Pip's arm reaches points on a grid. Its base sits at the <b>origin</b> (0, 0).</p>
+<ul><li>A point is written <b>(x, y)</b>: x first, how far <b>across</b> (right +, left ${M}); y second, how far <b>up</b> (+) or <b>down</b> (${M}).</li>
+<li>Top-right is (+, +), top-left (${M}, +), bottom-left (${M}, ${M}), bottom-right (+, ${M}).</li>
+<li>A straight path is <b>y = m·x + b</b>. <b>b</b> is where it crosses the up-down axis (when x = 0). <b>m</b> is the slope: how much y changes each time x goes up by 1.</li>
+<li>Slope from two points: <span class="ex">m = (y₂ ${M} y₁) / (x₂ ${M} x₁) = rise / run</span></li></ul>
+<pre>def path(x):
+    return 2*x + 1
+print(path(3))   # 7, so (3, 7) is on the line</pre>`,
+gen(l,r){const pts=new Set,key=(x,y)=>x+','+y;
+if(l<=2){const n=l==0?3:4,out=[];for(let t=0;out.length<n&&t<999;t++){let x,y;if(l==0){x=ri(r,1,6);y=ri(r,1,6)}else if(l==1){const q=out.length;x=ri(r,1,6)*(q==1||q==2?-1:1);y=ri(r,1,6)*(q>=2?-1:1)}else{x=ri(r,-6,6);y=ri(r,-6,6);if(x==y)continue}if(pts.has(key(x,y))||(x==0&&y==0))continue;pts.add(key(x,y));out.push({x,y,k:SPR[out.length%3],got:false})}
+return{mode:l==2?'place':'grab',parts:shuffle(r,out),sx:0,sy:0,ax:0,ay:0,miss:0,marks:[]}}
+for(let t=0;t<5000;t++){const ms=l==3?MLIST.filter(m=>m.d==1):MLIST;const m=pick(r,ms),b=ri(r,-5,5);if(l==4&&m.d==1&&r()<.6)continue;
+const xs=shuffle(r,[-6,-5,-4,-3,-2,-1,0,1,2,3,4,5,6].filter(x=>x%m.d==0)).filter(x=>{const y=fa(fm(m,F(x)),F(b));return y.d==1&&Math.abs(y.n)<=6&&x!=0});
+const n=l==3?2:3;if(xs.length<n)continue;const bs=xs.slice(0,n).sort((u,v)=>u-v).map(x=>({x,y:fa(fm(m,F(x)),F(b)).n,on:false}));
+if(feq(m,F(1))&&b==0)continue;const mlist=l==3?MLIST.filter(q=>q.d==1):MLIST;return{mode:'line',beacons:bs,mi:mlist.findIndex(q=>feq(q,F(1))),mlist,b:0,runs:0,last:null}}},
+render(p){let s=`<rect width="480" height="480" fill="var(--panel)"/>`;
+for(let i=-6;i<=6;i++){s+=`<line x1="${AX(i)}" y1="${AY(-6)}" x2="${AX(i)}" y2="${AY(6)}" stroke="var(--line)" stroke-width="${i==0?0:1.5}"/><line x1="${AX(-6)}" y1="${AY(i)}" x2="${AX(6)}" y2="${AY(i)}" stroke="var(--line)" stroke-width="${i==0?0:1.5}"/>`}
+s+=`<line x1="${AX(-6.6)}" y1="240" x2="${AX(6.6)}" y2="240" stroke="var(--ink)" stroke-width="3"/><line x1="240" y1="${AY(-6.6)}" x2="240" y2="${AY(6.6)}" stroke="var(--ink)" stroke-width="3"/><text x="${AX(6.6)+4}" y="245" font-family="Fredoka,Nunito,sans-serif" font-size="17" fill="var(--ink)">x</text><text x="246" y="${AY(6.6)-2}" font-family="Fredoka,Nunito,sans-serif" font-size="17" fill="var(--ink)">y</text>`;
+for(let i=-6;i<=6;i++)if(i){s+=`<text x="${AX(i)}" y="258" text-anchor="middle" font-family="JetBrains Mono,Consolas,monospace" font-size="12" fill="var(--muted)">${um(i)}</text><text x="232" y="${AY(i)+4}" text-anchor="end" font-family="JetBrains Mono,Consolas,monospace" font-size="12" fill="var(--muted)">${um(i)}</text>`}
+let controls='',code='',goal='';
+if(p.mode=='grab'||p.mode=='place'){
+if(p.mode=='grab')p.parts.forEach(q=>{if(!q.got)s+=sprite(q.k,AX(q.x),AY(q.y))});
+else p.parts.forEach(q=>{if(q.got)s+=`<g class="pop">${sprite('nut',AX(q.x),AY(q.y))}</g>`});
+p.marks.forEach(m=>{s+=`<g transform="translate(${AX(m.x)},${AY(m.y)})"><path d="M-8 -8L8 8M8 -8L-8 8" stroke="var(--bad)" stroke-width="4"/><text x="10" y="-10" font-family="JetBrains Mono,Consolas,monospace" font-weight="700" font-size="13" fill="var(--bad)">(${um(m.x)}, ${um(m.y)})</text></g>`});
+const ex=AX(p.ax),ey=AY(p.ay),mx=(240+ex)/2-(ey-240)*.18,my=(240+ey)/2+(ex-240)*.18;
+s+=`<g><path d="M240 240 L${mx} ${my} L${ex} ${ey}" fill="none" stroke="#1d2a33" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/><path d="M240 240 L${mx} ${my} L${ex} ${ey}" fill="none" stroke="#ff6a2b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${mx}" cy="${my}" r="7" fill="#1d2a33"/><circle cx="240" cy="240" r="15" fill="#1d2a33"/><circle cx="240" cy="240" r="6" fill="#ff6a2b"/><path d="M${ex-9} ${ey-12} v10 M${ex+9} ${ey-12} v10" stroke="#1d2a33" stroke-width="4" stroke-linecap="round"/></g>`;
+if(p.mode=='grab'){const left=p.parts.filter(q=>!q.got).length;goal=`Steer the arm to each part and grab it. Type the point as (x, y). ${left} part${left==1?'':'s'} left.`;
+controls=`<div class="grp"><span>x</span><button data-a="sx" data-v="-1" aria-label="x minus 1">${M}</button><b style="min-width:2.4em;text-align:center;font-size:22px">${um(p.sx)}</b><button data-a="sx" data-v="1" aria-label="x plus 1">+</button></div><div class="grp"><span>y</span><button data-a="sy" data-v="-1" aria-label="y minus 1">${M}</button><b style="min-width:2.4em;text-align:center;font-size:22px">${um(p.sy)}</b><button data-a="sy" data-v="1" aria-label="y plus 1">+</button></div><div class="grp"><button class="go" data-a="grab" ${p.done?'disabled':''}>Move arm to (${um(p.sx)}, ${um(p.sy)})</button><span>misses: ${p.miss}</span></div>`;
+code=[esc('arm.home()  # start at (0, 0)'),...p.log||[]].join('\n')}
+else{const todo=p.parts.filter(q=>!q.got);goal=`Work order: put a bolt at each point. Click the grid where it goes. Still to place: <b>${todo.map(q=>`(${um(q.x)}, ${um(q.y)})`).join('  ')}</b>`;
+controls=`<div class="grp"><span>Placed ${p.parts.length-todo.length} of ${p.parts.length}</span><span>misses: ${p.miss}</span></div>`;code=(p.log||[esc('# click the grid to place bolts')]).join('\n')}}
+else{const m=p.mlist[p.mi],L=p.last;
+if(L){const yA=x=>{const y=fa(fm(L.m,F(x)),F(L.b));return y.n/y.d};s+=`<line x1="${AX(-6.6)}" y1="${AY(yA(-6.6))}" x2="${AX(6.6)}" y2="${AY(yA(6.6))}" stroke="#ff6a2b" stroke-width="5" stroke-linecap="round" clip-path="url(#gc)"/>`}
+p.beacons.forEach(bc=>{s+=`<g transform="translate(${AX(bc.x)},${AY(bc.y)})"><circle r="${bc.on?15:11}" fill="${bc.on?'var(--tl)':'var(--panel)'}" stroke="var(--ink)" stroke-width="3"/><circle r="4" fill="var(--ink)"/></g>`});
+if(L)s+=`<g><g transform="translate(${AX(L.endX)},${AY(L.endY)}) scale(.6)">${pipSprite(L.ok?'happy':'')}</g></g>`;
+const ms=fasc(m),mt=m.d==1?(m.n==1?'':m.n==-1?'-':m.n+'*'):`(${ms})*`;const bt=p.b==0?'':p.b>0?` + ${p.b}`:` - ${-p.b}`;
+goal=`Set Pip's driving line <b>y = m·x + b</b> so it passes through every beacon. Beacons give no coordinates; read them off the grid.`;
+controls=`<div class="grp"><span>m (slope)</span><button data-a="m" data-v="-1" aria-label="Lower slope" ${p.done?'disabled':''}>‹</button><b style="min-width:3em;text-align:center;font-size:22px">${fu(m)}</b><button data-a="m" data-v="1" aria-label="Higher slope" ${p.done?'disabled':''}>›</button></div><div class="grp"><span>b (crosses y-axis at)</span><button data-a="b" data-v="-1" aria-label="b minus 1" ${p.done?'disabled':''}>${M}</button><b style="min-width:2.4em;text-align:center;font-size:22px">${um(p.b)}</b><button data-a="b" data-v="1" aria-label="b plus 1" ${p.done?'disabled':''}>+</button></div><div class="grp"><button class="go" data-a="drive" ${p.done?'disabled':''}>Drive y = ${esc(fu(m))}x ${p.b<0?M+' '+(-p.b):'+ '+p.b}</button><span>drives: ${p.runs}</span></div>`;
+const fl=m.d!=1;code=esc('def path(x):')+'\n'+esc(`    return ${mt}x${bt}`)+'\n';
+if(L)code+=esc(`for x in [${p.beacons.map(b=>b.x).join(', ')}]:`)+'\n'+esc('    print(x, path(x))')+'\n'+p.beacons.map(bc=>{const y=fa(fm(L.m,F(bc.x)),F(L.b));return cm(`# ${bc.x} ${pyNum(y,L.m.d!=1)}   beacon y is ${bc.y}${feq(y,F(bc.y))?'  hit':''}`)}).join('\n');else code+=cm('# press Drive to test your line')}
+const stage=`<svg viewBox="0 0 480 480" role="img" aria-label="Coordinate grid from ${M}6 to 6" data-a="${p.mode=='place'&&!p.done?'grid':''}" style="max-width:620px;margin:auto;${p.mode=='place'?'cursor:crosshair':''}"><defs><clipPath id="gc"><rect x="${AX(-6.5)}" y="${AY(6.5)}" width="${34*13}" height="${34*13}"/></clipPath></defs>${s}</svg>`;
+return{goal,stage,controls,python:code,pyNote:p.mode=='line'?'a line is a function: give it x, it returns y':'how a robot program moves an arm'}},
+act(p,a,v,e){
+if(a=='sx'){p.sx=clamp(p.sx+ +v,-6,6);return{sfx:'tick'}}
+if(a=='sy'){p.sy=clamp(p.sy+ +v,-6,6);return{sfx:'tick'}}
+if(a=='grab'){p.ax=p.sx;p.ay=p.sy;p.log=p.log||[];p.log.push(esc(`arm.move_to(${p.sx}, ${p.sy})`));const q=p.parts.find(q=>!q.got&&q.x==p.sx&&q.y==p.sy);
+if(q){q.got=true;p.log.push(cm(`# grabbed the ${q.k=='cell'?'battery cell':q.k}`));if(p.parts.every(q=>q.got)){p.done=true;return{msg:'All parts collected!',tone:'good',win:p.miss==0?3:p.miss==1?2:1,explain:`Remember: x across first, then y up or down.`}}return{msg:`Got it at (${um(q.x)}, ${um(q.y)})!`,tone:'good',sfx:'good'}}
+p.miss++;const sw=p.parts.find(q=>!q.got&&q.x==p.sy&&q.y==p.sx);p.log.push(cm('# nothing here'));return{msg:`Nothing at (${um(p.sx)}, ${um(p.sy)}).${sw?' Something is close by, check which number is across and which is up.':' x is across (right is +), y is up (up is +).'}`,tone:'bad',sfx:'bad'}}
+if(a=='grid'){const svg=e.target.closest('svg');const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(svg.getScreenCTM().inverse());const x=Math.round((pt.x-240)/34),y=Math.round((240-pt.y)/34);if(Math.abs(x)>6||Math.abs(y)>6)return;
+p.log=p.log||[];p.log.push(esc(`arm.place_bolt(${x}, ${y})`));const q=p.parts.find(q=>!q.got&&q.x==x&&q.y==y);
+if(q){q.got=true;p.marks=p.marks.filter(m=>!(m.x==x&&m.y==y));if(p.parts.every(q=>q.got)){p.done=true;return{msg:'Work order complete!',tone:'good',win:p.miss==0?3:p.miss==1?2:1,explain:'You turned written coordinates into places on the grid.'}}return{msg:`Bolt placed at (${um(x)}, ${um(y)}).`,tone:'good',sfx:'good'}}
+if(p.parts.some(q=>q.got&&q.x==x&&q.y==y))return{msg:'There is already a bolt there.'};
+p.miss++;p.marks.push({x,y});p.log.push(cm('# not on the work order'));const sw=p.parts.find(q=>!q.got&&q.x==y&&q.y==x);return{msg:`(${um(x)}, ${um(y)}) isn't on the work order.${sw?` Did you mean (${um(sw.x)}, ${um(sw.y)})? x comes first.`:''}`,tone:'bad',sfx:'bad'}}
+if(a=='m'){p.mi=clamp(p.mi+ +v,0,p.mlist.length-1);return{sfx:'tick'}}
+if(a=='b'){p.b=clamp(p.b+ +v,-6,6);return{sfx:'tick'}}
+if(a=='drive'){p.runs++;const m=p.mlist[p.mi];p.beacons.forEach(bc=>bc.on=feq(fa(fm(m,F(bc.x)),F(p.b)),F(bc.y)));const ok=p.beacons.every(bc=>bc.on);
+let endX=6;let y=fa(fm(m,F(endX)),F(p.b)).n/fa(fm(m,F(endX)),F(p.b)).d;if(Math.abs(y)>6){endX=(Math.sign(y)*6-p.b)/(m.n/m.d);y=Math.sign(y)*6}
+p.last={m,b:p.b,ok,endX,endY:y};const hits=p.beacons.filter(b=>b.on).length;
+if(ok){p.done=true;return{msg:`The line y = ${fu(m)}x ${p.b<0?M+' '+(-p.b):'+ '+p.b} hits every beacon!`,tone:'good',win:p.runs<=1?3:p.runs==2?2:1,explain:`b = ${um(p.b)} is where the line crosses the y-axis; m = ${fu(m)} means y changes by ${fu(m)} for every 1 step right.`}}
+return{msg:`Hit ${hits} of ${p.beacons.length} beacons.${hits==0?' Try lining up b first: where does the line need to cross the y-axis?':' Compare the slope: how much does y rise for each step right between two beacons?'}`,tone:'bad',sfx:'bad'}}}};
+
+const CH=[rover,calc,bal,gearbox,arm];
+
+/* ---------- views ---------- */
+let view={name:'map'};
+function score(){let n=0;for(const k in save.stars)n+=save.stars[k];$('#score').textContent=`${n} / 75 stars`;const b=$('#snd');b.textContent=save.sound?'Sound on':'Sound off';b.setAttribute('aria-pressed',save.sound)}
+function robotSvg(){
+const B=CH.map((_,i)=>built(i));
+const part=(i,art)=>`<g class="part${i} ${B[i]?'installed':'plan'}">${art}</g>`;
+const wheel=x=>`<g transform="translate(${x} 354)"><circle r="44" fill="#102536" stroke="#081823" stroke-width="6"/><circle r="39" fill="none" stroke="#4a6275" stroke-width="7" stroke-dasharray="6 5"/><circle r="28" fill="url(#alloy)" stroke="#142535" stroke-width="3"/><circle r="17" fill="#26465a"/><path d="M-10 0l5-9h10l5 9-5 9H-5Z" fill="#ffae44"/></g>`;
+const markers=[[0,68,365,'M144 353H94'],[1,78,99,'M170 120H142L121 99H104'],[2,446,303,'M314 285H380L398 303H420'],[3,64,248,'M192 269H127L106 248H90'],[4,453,90,'M410 158V124L436 107']];
+return `<svg viewBox="0 0 520 440" role="img" aria-label="Pip, ${B.filter(Boolean).length} of 5 parts installed">
+<defs>
+<linearGradient id="alloy" x2="0" y2="1"><stop stop-color="#fff"/><stop offset=".55" stop-color="#d2e5ed"/><stop offset="1" stop-color="#6c899b"/></linearGradient>
+<linearGradient id="shell" x2=".18" y2="1"><stop stop-color="#ffda76"/><stop offset=".33" stop-color="#ff983d"/><stop offset="1" stop-color="#ef5326"/></linearGradient>
+<linearGradient id="glass" x2=".4" y2="1"><stop stop-color="#365669"/><stop offset="1" stop-color="#071622"/></linearGradient></defs>
+<ellipse cx="260" cy="399" rx="161" ry="15" fill="#05192c" opacity=".55"/>
+<g stroke="#55a2c4" opacity=".35" fill="none"><circle cx="260" cy="222" r="183" stroke-dasharray="4 6"/><circle cx="260" cy="222" r="176"/><path d="M260 0V435M15 222H505" stroke-dasharray="12 8"/></g>
+<g stroke="#0b2435" stroke-width="5" stroke-linejoin="round">
+${part(4,`<path d="M171 238L118 288L115 316M344 236L403 201L410 153" fill="none" stroke-width="26" stroke-linecap="round"/><path d="M171 238L118 288L115 316M344 236L403 201L410 153" fill="none" stroke="url(#alloy)" stroke-width="15"/><circle cx="403" cy="200" r="16" fill="url(#shell)"/><circle cx="118" cy="288" r="15" fill="url(#shell)"/><path d="M394 119l-5 21 19 16 23-11 1-21M100 339l-2-16 17-10 18 12-3 15" fill="none" stroke="url(#alloy)" stroke-width="12" stroke-linecap="round"/>`)}
+<rect x="230" y="180" width="60" height="47" rx="10" fill="url(#alloy)"/>
+${part(3,`<rect x="163" y="211" width="194" height="129" rx="28" fill="url(#shell)"/><rect x="177" y="225" width="166" height="97" rx="17" fill="url(#glass)" stroke="#ffc365" stroke-width="3"/><g transform="translate(222 272)"><path d="${gearD(10,30)}" fill="url(#alloy)" stroke-width="2"/><circle r="10" fill="#ff994e"/></g><path d="M243 330h34" stroke="#ffe8b1" stroke-linecap="round"/>`)}
+${part(2,`<circle cx="300" cy="272" r="32" fill="url(#alloy)"/><circle cx="300" cy="272" r="23" fill="#0e3143"/><path d="M281 272h38M300 253v38" stroke="#65eeda" stroke-width="3"/><circle cx="300" cy="272" r="7" fill="#f8d375" stroke-width="2"/>`)}
+${part(0,wheel(197)+wheel(323))}
+${part(1,`<path d="M260 87V44" stroke="#d9edf5" stroke-width="8"/><circle cx="260" cy="40" r="12" fill="#ffad44"/><rect x="131" y="116" width="258" height="53" rx="16" fill="url(#alloy)"/><rect x="149" y="77" width="222" height="125" rx="42" fill="url(#shell)"/><path d="M174 93q8-7 30-7h96" stroke="#ffe7ac" fill="none" stroke-linecap="round"/><rect x="165" y="95" width="190" height="89" rx="32" fill="url(#glass)"/><path d="M182 125q4-19 28-19h70" stroke="#bdeaff" opacity=".26" fill="none"/>`)}
+<g fill="#7cfff2" stroke="none" class="eyes"><rect x="204" y="121" width="24" height="34" rx="12"/><rect x="292" y="121" width="24" height="34" rx="12"/><path d="M247 149q13 16 26 0" stroke="#7cfff2" fill="none" stroke-linecap="round"/></g></g>
+${markers.map(([i,x,y,d])=>`<g><path d="${d}" stroke="#8dd5e3" stroke-width="1.5" fill="none"/><circle cx="${x}" cy="${y}" r="19" fill="${B[i]?'#8cfae1':'#163951'}" stroke="#94e6e8" stroke-width="1.5"/><text x="${x}" y="${y+6}" text-anchor="middle" fill="${B[i]?'#123044':'white'}" font-family="Segoe UI" font-size="18" font-weight="700">${B[i]?'✓':i+1}</text></g>`).join('')}</svg>`}
+function renderMap(){const nb=CH.filter((c,i)=>built(i)).length;
+app.innerHTML=`<div class="map"><div class="robot"><div class="serial">PIP &nbsp; / &nbsp; ASSEMBLY <span>${nb} of 5 installed</span></div>${robotSvg()}<p>${nb==5?'Pip is complete! Every bay can still make fresh puzzles for practice.':`Finish five levels in a bay to install the matching part.`}</p></div>
+<div class="bays">${CH.map((c,i)=>{const n=[0,1,2,3,4].filter(l=>st(i,l)>0).length;const nl=[0,1,2,3,4].find(l=>!st(i,l))??0;return `<div class="bay ${built(i)?'done':''}"><div class="n">${i+1}</div><div><h3>${c.part}</h3><p>${c.topic}</p><div class="dots" aria-label="${n} of 5 levels done">${[0,1,2,3,4].map(l=>`<span class="${st(i,l)?'earned':''}">${'★'.repeat(st(i,l))}</span>`).join(' ')}</div></div><button class="${n<5?'go':''}" aria-label="${n===0?'Start':n<5?'Continue':'Practice'} ${c.part}" data-g="open" data-c="${i}" data-v="${nl}">${n==0?'Start':n<5?'Continue':'Practice'}</button></div>`}).join('')}</div></div>
+<section class="next"><div><h2>Drive a square in Python</h2><p>Every bay uses the same ideas you'll write in Python: variables (<code>pos</code>), operators (<code>* / **</code>), formulas (<code>x = (19 - 4) / 3</code>), ratios (<code>rpm = motor * 12 / 36</code>) and functions (<code>def path(x)</code>). When Pip is built, install Python from python.org and try this. It draws a square the way a robot drives one: forward, turn 90°, four times.</p></div>
+<pre>import turtle
+
+pip = turtle.Turtle()
+for side in range(4):
+    pip.forward(100)   # drive 100 steps
+    pip.left(90)       # turn 90 degrees
+turtle.done()</pre></section>`}
+app.addEventListener("click",e=>{const b=e.target.closest(".bay");if(b&&!e.target.closest("button"))b.querySelector("button").click()});
+app.addEventListener('click',e=>{if(e.target.id==='diagramZoom'){view.zoom=!view.zoom;renderLevel()}});
+function renderLevel(){const{ci,l,p}=view,ch=CH[ci],r=ch.render(p);
+app.innerHTML=`<section><div class="bar"><button data-g="map">← Workshop</button><div class="bt"><b>Bay ${ci+1} · ${ch.part}</b><span>${ch.topic}</span></div><div class="pills">${[0,1,2,3,4].map(i=>`<button class="pill" data-g="lvl" data-v="${i}" ${unlocked(ci,i)?'':'disabled'} aria-current="${i==l}" aria-label="Level ${i+1}">${i+1}<small>${'★'.repeat(st(ci,i))||'&nbsp;'}</small></button>`).join('')}</div><button data-g="notes">Field notes</button><button data-g="fresh">New puzzle</button></div>
+<p class="goal"><b>Level ${l+1}: ${ch.levels[l]}.</b> ${r.goal}</p>
+<div class="stage ${view.zoom?'zoom':''}">${r.stage}</div>${ci!==4?`<button id="diagramZoom" type="button" aria-pressed="${!!view.zoom}">${view.zoom?'Fit diagram':'Enlarge diagram'}</button>`:''}
+<div class="ctl">${r.controls}</div>
+<p class="msg ${p.tone||''}" role="status" aria-live="polite">${esc(p.msg||'')}</p>
+<div class="py"><div class="pyh">Python corner <small>${r.pyNote||'your moves, written as Python'}</small></div><pre><code>${r.python}</code></pre></div></section>`}
+function render(){score();if(view.name=='map')renderMap();else renderLevel()}
+function openLevel(ci,l){const p=CH[ci].gen(l,rngFrom((Math.random()*2**31)|0));p.msg='';view={name:'level',ci,l,p};render();window.scrollTo({top:0});if(!save.seen[CH[ci].id]){save.seen[CH[ci].id]=1;persist();showNotes(ci)}}
+function dialog(html){closeDlg();const o=document.createElement('div');o.className='ovl';o.innerHTML=`<div class="dlg" role="dialog" aria-modal="true">${html}</div>`;document.body.appendChild(o);o.addEventListener('click',e=>{if(e.target==o)closeDlg();const b=e.target.closest('[data-g]');if(b)nav(b)});const f=o.querySelector('button.go')||o.querySelector('button');f&&f.focus()}
+function closeDlg(){document.querySelectorAll('.ovl').forEach(o=>o.remove())}
+function showNotes(ci){const c=CH[ci];dialog(`<h2>Field notes: ${c.part}</h2><p style="color:var(--muted);margin:0 0 8px;font-weight:700">${c.topic}</p>${c.notes}<div class="row"><button class="go" data-g="close">Got it</button></div>`)}
+function showWin(stars,explain){const{ci,l}=view,c=CH[ci];const last=l==4;const nowBuilt=built(ci);
+dialog(`<div class="stars" aria-label="${stars} of 3 stars">${'★'.repeat(stars)}<i>${'★'.repeat(3-stars)}</i></div><h2 style="margin-top:8px">${last&&nowBuilt?`${c.part} built!`:'Level complete'}</h2><p>${esc(view.p.msg)}</p>${explain?`<div class="ex">${esc(explain)}</div>`:''}${stars<3?'<p style="color:var(--muted)">Want 3 stars? Try a new puzzle at this level and use fewer moves.</p>':''}<div class="row">${!last?'<button class="go" data-g="next">Next level</button>':'<button class="go" data-g="map">See Pip</button>'}<button data-g="fresh">New puzzle, same level</button><button data-g="close">Look at the board</button></div>`)}
+function nav(b){const g=b.dataset.g;
+if(g=='close'){closeDlg();return}
+closeDlg();
+if(g=='map'){view={name:'map'};render();return}
+if(g=='open'){openLevel(+b.dataset.c,+b.dataset.v);return}
+if(g=='lvl'){openLevel(view.ci,+b.dataset.v);return}
+if(g=='next'){openLevel(view.ci,Math.min(4,view.l+1));return}
+if(g=='fresh'){openLevel(view.ci,view.l);return}
+if(g=='notes'){showNotes(view.ci);return}}
+app.addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g){nav(g);return}
+const el=e.target.closest('[data-a]');if(!el||!el.dataset.a||el.disabled||view.name!='level')return;
+const{ci,p}=view;const res=CH[ci].act(p,el.dataset.a,el.dataset.v,e)||{};
+if(res.msg!==undefined){p.msg=res.msg;p.tone=res.tone||''}
+render();
+if(res.win){const k=ci+'-'+view.l;save.stars[k]=Math.max(save.stars[k]||0,res.win);persist();score();sfx.win();setTimeout(()=>showWin(res.win,res.explain),450)}else if(res.sfx)sfx[res.sfx]()});
+app.addEventListener('input',e=>{const el=e.target.closest('[data-in]');if(el&&view.p)view.p[el.dataset.in]=parseInt(el.value,10)});
+app.addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.id=='amt'){e.preventDefault();document.querySelector('[data-a=apply][data-v=B]')?.click()}});
+document.addEventListener('keydown',e=>{if(e.key=='Escape')closeDlg()});
+$('#snd').addEventListener('click',()=>{save.sound=!save.sound;persist();score()});
+window.__bw={CH,view:()=>view,ctrace,ctoks};
+render();
+}
+</script>
+</body>
+</html>

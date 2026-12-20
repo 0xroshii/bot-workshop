@@ -1,0 +1,16 @@
+{
+  "name": "Bot Workshop",
+  "short_name": "Bot Workshop",
+  "description": "Pre-algebra puzzle game for Python and robotics - negative numbers, Python order of operations, balance-scale equations, gear ratios with fractions, and y = mx + b.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#231f1a",
+  "theme_color": "#231f1a",
+  "icons": [
+    {
+      "src": "icon.png",
+      "sizes": "128x128",
+      "type": "image/png"
+    }
+  ]
+}
